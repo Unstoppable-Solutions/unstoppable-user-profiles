@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin interface: settings, upload moderation, and branded menu.
+ * Admin interface: settings, upload moderation, default avatar, and branded menu.
  *
  * @package Unstoppable_User_Profiles
  */
@@ -30,6 +30,8 @@ class UUPR_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_styles' ) );
 		add_action( 'admin_post_uupr_approve_avatar', array( $this, 'handle_approve' ) );
 		add_action( 'admin_post_uupr_reject_avatar', array( $this, 'handle_reject' ) );
+		add_action( 'admin_post_uupr_save_default_avatar', array( $this, 'handle_save_default_avatar' ) );
+		add_action( 'admin_post_uupr_remove_default_avatar', array( $this, 'handle_remove_default_avatar' ) );
 	}
 
 	/**
@@ -95,7 +97,7 @@ class UUPR_Admin {
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => array( $this, 'sanitize_fields' ),
-				'default'           => array( 'first_name', 'last_name', 'display_name', 'user_email', 'user_url', 'description' ),
+				'default'           => UUPR_Form::default_enabled_fields(),
 			)
 		);
 	}
@@ -128,13 +130,13 @@ class UUPR_Admin {
 	}
 
 	/**
-	 * Sanitize the enabled fields array against a whitelist.
+	 * Sanitize the enabled fields array against the known field whitelist.
 	 *
 	 * @param mixed $value Raw value.
 	 * @return array
 	 */
 	public function sanitize_fields( $value ) {
-		$allowed = array( 'first_name', 'last_name', 'display_name', 'user_email', 'user_url', 'description' );
+		$allowed = array_keys( UUPR_Form::field_labels() );
 		if ( ! is_array( $value ) ) {
 			return array();
 		}
@@ -157,14 +159,8 @@ class UUPR_Admin {
 		}
 
 		$enabled    = (array) get_option( 'uupr_enabled_fields', array() );
-		$all_fields = array(
-			'first_name'   => __( 'First name', 'unstoppable-user-profiles' ),
-			'last_name'    => __( 'Last name', 'unstoppable-user-profiles' ),
-			'display_name' => __( 'Display name', 'unstoppable-user-profiles' ),
-			'user_email'   => __( 'Email address', 'unstoppable-user-profiles' ),
-			'user_url'     => __( 'Website', 'unstoppable-user-profiles' ),
-			'description'  => __( 'Bio', 'unstoppable-user-profiles' ),
-		);
+		$all_fields = UUPR_Form::field_labels();
+		$default    = get_option( 'uupr_default_avatar', '' );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'User Profiles Settings', 'unstoppable-user-profiles' ); ?></h1>
@@ -193,6 +189,9 @@ class UUPR_Admin {
 									</label>
 								<?php endforeach; ?>
 							</fieldset>
+							<p class="description">
+								<?php esc_html_e( 'Choose which fields members can edit, including phone and social links.', 'unstoppable-user-profiles' ); ?>
+							</p>
 						</td>
 					</tr>
 					<tr>
@@ -227,6 +226,45 @@ class UUPR_Admin {
 
 				<?php submit_button(); ?>
 			</form>
+
+			<hr>
+
+			<h2><?php esc_html_e( 'Default profile photo', 'unstoppable-user-profiles' ); ?></h2>
+			<p class="description">
+				<?php esc_html_e( 'Shown for members who have not uploaded a photo, in place of the Gravatar placeholder.', 'unstoppable-user-profiles' ); ?>
+			</p>
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Current default', 'unstoppable-user-profiles' ); ?></th>
+					<td>
+						<?php if ( $default ) : ?>
+							<img
+								src="<?php echo esc_url( trailingslashit( UUPR_Uploads::avatar_url_base() ) . rawurlencode( basename( $default ) ) ); ?>"
+								alt=""
+								style="width:72px;height:72px;object-fit:cover;border-radius:50%;display:block;margin-bottom:8px;">
+							<a href="<?php echo esc_url( $this->simple_action_url( 'uupr_remove_default_avatar' ) ); ?>" class="button">
+								<?php esc_html_e( 'Remove default', 'unstoppable-user-profiles' ); ?>
+							</a>
+						<?php else : ?>
+							<p><em><?php esc_html_e( 'No default photo set.', 'unstoppable-user-profiles' ); ?></em></p>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">
+						<label for="uupr_default_avatar"><?php esc_html_e( 'Upload default', 'unstoppable-user-profiles' ); ?></label>
+					</th>
+					<td>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+							<input type="hidden" name="action" value="uupr_save_default_avatar">
+							<?php wp_nonce_field( 'uupr_save_default_avatar' ); ?>
+							<input type="file" name="uupr_default_avatar" id="uupr_default_avatar" accept="image/jpeg,image/png,image/gif,image/webp">
+							<?php submit_button( __( 'Save default photo', 'unstoppable-user-profiles' ), 'secondary', 'submit', false ); ?>
+						</form>
+					</td>
+				</tr>
+			</table>
 		</div>
 		<?php
 	}
@@ -290,7 +328,7 @@ class UUPR_Admin {
 	}
 
 	/**
-	 * Build a nonced admin-post URL for a moderation action.
+	 * Build a nonced admin-post URL for a per-user moderation action.
 	 *
 	 * @param string $action  Action name.
 	 * @param int    $user_id Target user.
@@ -300,6 +338,19 @@ class UUPR_Admin {
 		return wp_nonce_url(
 			admin_url( 'admin-post.php?action=' . $action . '&user_id=' . absint( $user_id ) ),
 			$action . '_' . $user_id
+		);
+	}
+
+	/**
+	 * Build a nonced admin-post URL for a simple (no-target) action.
+	 *
+	 * @param string $action Action name.
+	 * @return string
+	 */
+	private function simple_action_url( $action ) {
+		return wp_nonce_url(
+			admin_url( 'admin-post.php?action=' . $action ),
+			$action
 		);
 	}
 
@@ -346,6 +397,53 @@ class UUPR_Admin {
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=uupr-approvals' ) );
+		exit;
+	}
+
+	/**
+	 * Save an uploaded default avatar (admin only).
+	 */
+	public function handle_save_default_avatar() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'unstoppable-user-profiles' ) );
+		}
+		check_admin_referer( 'uupr_save_default_avatar' );
+
+		if ( ! empty( $_FILES['uupr_default_avatar']['name'] ) ) {
+			// $_FILES is validated inside handle_upload() (real MIME type, size, extension).
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+			$file   = $_FILES['uupr_default_avatar'];
+			$stored = UUPR_Uploads::handle_upload( $file, 0 );
+
+			if ( ! is_wp_error( $stored ) ) {
+				$prev = get_option( 'uupr_default_avatar', '' );
+				if ( $prev ) {
+					UUPR_Uploads::delete_file( $prev );
+				}
+				update_option( 'uupr_default_avatar', $stored );
+			}
+		}
+
+		wp_safe_redirect( admin_url( 'admin.php?page=uupr-settings' ) );
+		exit;
+	}
+
+	/**
+	 * Remove the configured default avatar (admin only).
+	 */
+	public function handle_remove_default_avatar() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Permission denied.', 'unstoppable-user-profiles' ) );
+		}
+		check_admin_referer( 'uupr_remove_default_avatar' );
+
+		$prev = get_option( 'uupr_default_avatar', '' );
+		if ( $prev ) {
+			UUPR_Uploads::delete_file( $prev );
+		}
+		delete_option( 'uupr_default_avatar' );
+
+		wp_safe_redirect( admin_url( 'admin.php?page=uupr-settings' ) );
 		exit;
 	}
 

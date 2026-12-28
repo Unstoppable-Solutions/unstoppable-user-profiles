@@ -2,9 +2,9 @@
 Contributors: paramedic192
 Tags: profile, avatar, user profile, profile photo, front-end
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,12 +18,14 @@ Drop the `[uupr_profile_form]` shortcode on any page (built with the block edito
 
 **Key features**
 
-* Front-end profile editing for the logged-in user only (name, display name, email, website, bio — all toggleable).
+* Front-end profile editing for the logged-in user only — name, display name, email, website, bio, phone, and social links (Facebook, X, Instagram, LinkedIn), all individually toggleable.
 * Secure profile photo upload that is stored in its own folder, kept out of the media library so it never clutters it and members never see other people's files.
 * Uploaded photos appear everywhere automatically. Because the plugin overrides WordPress core avatars, the member's photo shows in any plugin that uses standard avatars — membership directories, community profiles, comment lists, author boxes, and more — with no extra setup.
+* Optional default photo shown for members who haven't uploaded one, in place of the Gravatar placeholder.
 * Optional admin moderation: require approval before a new photo goes live.
 * Configurable maximum upload size and allowed fields.
 * Uploaded images are re-encoded server-side to strip metadata and normalise dimensions.
+* Translation-ready, with a bundled .pot template.
 
 **Privacy and external services**
 
@@ -50,6 +52,10 @@ If your directory or community plugin uses standard WordPress avatars, yes — a
 
 No. Photos are stored in a dedicated uploads folder and are never added as media library attachments.
 
+= Can I show a default photo before members upload their own? =
+
+Yes. Under User Profiles > Settings, upload a default profile photo. It is shown for any member without their own photo, in place of the Gravatar placeholder.
+
 == Screenshots ==
 
 1. The front-end profile editor shown by the shortcode.
@@ -57,6 +63,13 @@ No. Photos are stored in a dedicated uploads folder and are never added as media
 3. The photo approval queue when moderation is enabled.
 
 == Changelog ==
+
+= 1.2.0 =
+* Added: optional phone and social link fields (Facebook, X, Instagram, LinkedIn), each individually toggleable.
+* Added: a default profile photo setting, shown for members who haven't uploaded one instead of the Gravatar placeholder.
+* Added: automatic cleanup of a member's stored photo when their user account is deleted, so no orphaned files are left behind.
+* Added: a translation template (.pot) and verified all strings are translatable.
+* Updated: confirmed compatibility with WordPress 7.2.
 
 = 1.1.4 =
 * Fixed: removed the "Tested up to" field from the plugin header (WordPress.org requires it in readme.txt only) and confirmed compatibility with WordPress 7.1, restoring the plugin to directory search results.
@@ -79,6 +92,9 @@ No. Photos are stored in a dedicated uploads folder and are never added as media
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds phone and social fields, a default profile photo, avatar cleanup on user deletion, and translation support. Confirmed for WordPress 7.2.
 
 = 1.1.4 =
 Metadata fix that restores WordPress.org search visibility and current-version compatibility. No functional changes.

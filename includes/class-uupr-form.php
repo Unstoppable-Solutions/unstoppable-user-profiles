@@ -29,42 +29,93 @@ class UUPR_Form {
 	}
 
 	/**
-	 * Editable fields, filterable so other plugins can extend the set.
+	 * The complete set of fields the plugin can manage, keyed by field name.
+	 *
+	 * Core fields keep their WordPress key (user_email, user_url, first_name …).
+	 * Custom fields use a uupr_ prefix and are stored as user meta.
+	 *
+	 * @return array
+	 */
+	private static function all_fields() {
+		return array(
+			'first_name'     => array(
+				'label' => __( 'First name', 'unstoppable-user-profiles' ),
+				'type'  => 'text',
+			),
+			'last_name'      => array(
+				'label' => __( 'Last name', 'unstoppable-user-profiles' ),
+				'type'  => 'text',
+			),
+			'display_name'   => array(
+				'label' => __( 'Display name', 'unstoppable-user-profiles' ),
+				'type'  => 'text',
+			),
+			'user_email'     => array(
+				'label' => __( 'Email address', 'unstoppable-user-profiles' ),
+				'type'  => 'email',
+			),
+			'user_url'       => array(
+				'label' => __( 'Website', 'unstoppable-user-profiles' ),
+				'type'  => 'url',
+			),
+			'description'    => array(
+				'label' => __( 'Bio', 'unstoppable-user-profiles' ),
+				'type'  => 'textarea',
+			),
+			'uupr_phone'     => array(
+				'label' => __( 'Phone', 'unstoppable-user-profiles' ),
+				'type'  => 'tel',
+			),
+			'uupr_facebook'  => array(
+				'label' => __( 'Facebook URL', 'unstoppable-user-profiles' ),
+				'type'  => 'url',
+			),
+			'uupr_x'         => array(
+				'label' => __( 'X (Twitter) URL', 'unstoppable-user-profiles' ),
+				'type'  => 'url',
+			),
+			'uupr_instagram' => array(
+				'label' => __( 'Instagram URL', 'unstoppable-user-profiles' ),
+				'type'  => 'url',
+			),
+			'uupr_linkedin'  => array(
+				'label' => __( 'LinkedIn URL', 'unstoppable-user-profiles' ),
+				'type'  => 'url',
+			),
+		);
+	}
+
+	/**
+	 * The default set of enabled fields (preserves pre-1.2.0 behaviour — the new
+	 * phone and social fields are off until an admin turns them on).
+	 *
+	 * @return array
+	 */
+	public static function default_enabled_fields() {
+		return array( 'first_name', 'last_name', 'display_name', 'user_email', 'user_url', 'description' );
+	}
+
+	/**
+	 * The full catalogue of manageable fields with their labels, for the admin UI.
+	 *
+	 * @return array key => label
+	 */
+	public static function field_labels() {
+		$labels = array();
+		foreach ( self::all_fields() as $key => $config ) {
+			$labels[ $key ] = $config['label'];
+		}
+		return $labels;
+	}
+
+	/**
+	 * Editable fields currently enabled, filterable so other plugins can extend the set.
 	 *
 	 * @return array
 	 */
 	public static function fields() {
-		$enabled = get_option(
-			'uupr_enabled_fields',
-			array( 'first_name', 'last_name', 'display_name', 'user_email', 'user_url', 'description' )
-		);
-
-		$all = array(
-			'first_name'   => array(
-				'label' => __( 'First name', 'unstoppable-user-profiles' ),
-				'type'  => 'text',
-			),
-			'last_name'    => array(
-				'label' => __( 'Last name', 'unstoppable-user-profiles' ),
-				'type'  => 'text',
-			),
-			'display_name' => array(
-				'label' => __( 'Display name', 'unstoppable-user-profiles' ),
-				'type'  => 'text',
-			),
-			'user_email'   => array(
-				'label' => __( 'Email address', 'unstoppable-user-profiles' ),
-				'type'  => 'email',
-			),
-			'user_url'     => array(
-				'label' => __( 'Website', 'unstoppable-user-profiles' ),
-				'type'  => 'url',
-			),
-			'description'  => array(
-				'label' => __( 'Bio', 'unstoppable-user-profiles' ),
-				'type'  => 'textarea',
-			),
-		);
+		$enabled = get_option( 'uupr_enabled_fields', self::default_enabled_fields() );
+		$all     = self::all_fields();
 
 		$fields = array();
 		foreach ( $all as $key => $config ) {
@@ -257,22 +308,24 @@ class UUPR_Form {
 			wp_send_json_error( array( 'message' => __( 'You must be logged in.', 'unstoppable-user-profiles' ) ) );
 		}
 
-		$user_id = get_current_user_id();
-		$fields  = self::fields();
+		$user_id  = get_current_user_id();
+		$fields   = self::fields();
 		$userdata = array( 'ID' => $user_id );
 		$errors   = array();
 
-		// 3. Sanitise each enabled field (unslash BEFORE sanitise).
+		// 3. Sanitise and store each enabled field (unslash BEFORE sanitise).
+		//    Storage is keyed by field name so that only user_url maps to the core
+		//    website; custom URL fields (social links) go to their own user meta.
 		foreach ( $fields as $key => $config ) {
 			if ( ! isset( $_POST[ $key ] ) ) {
 				continue;
 			}
 
-			// Baseline sanitisation on access; refined per field type below.
+			// Baseline sanitisation on access; refined per field below.
 			$raw = sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) );
 
-			switch ( $config['type'] ) {
-				case 'email':
+			switch ( $key ) {
+				case 'user_email':
 					$email = sanitize_email( $raw );
 					if ( empty( $email ) || ! is_email( $email ) ) {
 						$errors[] = __( 'Please enter a valid email address.', 'unstoppable-user-profiles' );
@@ -286,25 +339,34 @@ class UUPR_Form {
 					$userdata['user_email'] = $email;
 					break;
 
-				case 'url':
+				case 'user_url':
 					$userdata['user_url'] = esc_url_raw( $raw );
 					break;
 
-				case 'textarea':
-					update_user_meta( $user_id, $key, $raw );
+				case 'display_name':
+					$clean = sanitize_text_field( $raw );
+					if ( '' === $clean ) {
+						$errors[] = __( 'Display name cannot be empty.', 'unstoppable-user-profiles' );
+						break;
+					}
+					$userdata['display_name'] = $clean;
 					break;
 
-				case 'text':
+				case 'first_name':
+				case 'last_name':
+					update_user_meta( $user_id, $key, sanitize_text_field( $raw ) );
+					break;
+
+				case 'description':
+					update_user_meta( $user_id, 'description', $raw );
+					break;
+
 				default:
-					$clean = sanitize_text_field( $raw );
-					if ( 'display_name' === $key ) {
-						if ( '' === $clean ) {
-							$errors[] = __( 'Display name cannot be empty.', 'unstoppable-user-profiles' );
-							break;
-						}
-						$userdata['display_name'] = $clean;
+					// Custom fields (phone, social links) stored as prefixed user meta.
+					if ( 'url' === $config['type'] ) {
+						update_user_meta( $user_id, $key, esc_url_raw( $raw ) );
 					} else {
-						update_user_meta( $user_id, $key, $clean );
+						update_user_meta( $user_id, $key, sanitize_text_field( $raw ) );
 					}
 					break;
 			}

@@ -1,0 +1,215 @@
+# Copyright (C) 2026 Unstoppable Solutions
+# This file is distributed under the GPL-2.0-or-later license.
+msgid ""
+msgstr ""
+"Project-Id-Version: Unstoppable User Profiles 1.2.0\n"
+"Report-Msgid-Bugs-To: https://unstoppablesolutions.app/plugins/unstoppable-user-profiles\n"
+"Last-Translator: Unstoppable Solutions\n"
+"Language-Team: Unstoppable Solutions\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-28T00:00:00+00:00\n"
+"X-Domain: unstoppable-user-profiles\n"
+
+#. Field label
+msgid "First name"
+msgstr ""
+
+msgid "Last name"
+msgstr ""
+
+msgid "Display name"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Bio"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "Facebook URL"
+msgstr ""
+
+msgid "X (Twitter) URL"
+msgstr ""
+
+msgid "Instagram URL"
+msgstr ""
+
+msgid "LinkedIn URL"
+msgstr ""
+
+#. Front-end status / prompts
+msgid "Saving…"
+msgstr ""
+
+msgid "Profile saved."
+msgstr ""
+
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+msgid "That image is too large."
+msgstr ""
+
+msgid "Remove your profile photo?"
+msgstr ""
+
+msgid "Please log in to edit your profile."
+msgstr ""
+
+msgid "Choose photo"
+msgstr ""
+
+msgid "Remove photo"
+msgstr ""
+
+msgid "Your new photo is awaiting approval."
+msgstr ""
+
+msgid "Save profile"
+msgstr ""
+
+msgid "Save photo"
+msgstr ""
+
+msgid "You must be logged in."
+msgstr ""
+
+msgid "Please enter a valid email address."
+msgstr ""
+
+msgid "That email address is already in use."
+msgstr ""
+
+msgid "Display name cannot be empty."
+msgstr ""
+
+msgid "Your photo was uploaded and is awaiting approval."
+msgstr ""
+
+msgid "Photo removed."
+msgstr ""
+
+#. Upload handling
+msgid "No file was uploaded."
+msgstr ""
+
+msgid "The file could not be uploaded. Please try again."
+msgstr ""
+
+#. translators: %d: maximum size in megabytes.
+msgid "That image is too large. Maximum size is %d MB."
+msgstr ""
+
+msgid "Only JPG, PNG, GIF, or WebP images are allowed."
+msgstr ""
+
+msgid "The image could not be saved. Please try again."
+msgstr ""
+
+#. Admin: menus and settings
+msgid "User Profiles"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Approve Photos"
+msgstr ""
+
+msgid "You do not have permission to access this page."
+msgstr ""
+
+msgid "User Profiles Settings"
+msgstr ""
+
+msgid "Add the profile editor to any page with this shortcode:"
+msgstr ""
+
+msgid "Editable fields"
+msgstr ""
+
+msgid "Choose which fields members can edit, including phone and social links."
+msgstr ""
+
+msgid "Max photo size (MB)"
+msgstr ""
+
+msgid "Moderate photo uploads"
+msgstr ""
+
+msgid "Require admin approval before a new photo goes live"
+msgstr ""
+
+msgid "Default profile photo"
+msgstr ""
+
+msgid "Shown for members who have not uploaded a photo, in place of the Gravatar placeholder."
+msgstr ""
+
+msgid "Current default"
+msgstr ""
+
+msgid "Remove default"
+msgstr ""
+
+msgid "No default photo set."
+msgstr ""
+
+msgid "Upload default"
+msgstr ""
+
+msgid "Save default photo"
+msgstr ""
+
+#. Admin: approvals
+msgid "Approve Profile Photos"
+msgstr ""
+
+msgid "No photos are awaiting approval."
+msgstr ""
+
+msgid "Member"
+msgstr ""
+
+msgid "New photo"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Approve"
+msgstr ""
+
+msgid "Reject"
+msgstr ""
+
+msgid "Permission denied."
+msgstr ""
+
+#. Integrations: WP profile screen and MemberPress tab
+msgid "Profile Photo"
+msgstr ""
+
+msgid "Current photo"
+msgstr ""
+
+msgid "Upload new photo"
+msgstr ""
+
+msgid "JPG, PNG, GIF, or WebP. This photo replaces the avatar everywhere it appears."
+msgstr ""
+
+msgid "Remove current photo"
+msgstr ""
+
+msgid "Your Profile Photo"
+msgstr ""

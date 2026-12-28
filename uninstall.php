@@ -2,7 +2,7 @@
 /**
  * Uninstall routine.
  *
- * Removes plugin options, per-user profile-photo meta, and the dedicated avatar
+ * Removes plugin options, per-user profile meta, and the dedicated avatar
  * directory. Runs only when the plugin is deleted from the Plugins screen.
  *
  * @package Unstoppable_User_Profiles
@@ -17,15 +17,26 @@ $uupr_options = array(
 	'uupr_max_upload_mb',
 	'uupr_moderate_uploads',
 	'uupr_enabled_fields',
+	'uupr_default_avatar',
 	'uupr_install_date',
 );
 foreach ( $uupr_options as $uupr_option ) {
 	delete_option( $uupr_option );
 }
 
-// Remove per-user avatar meta.
-delete_metadata( 'user', 0, 'uupr_avatar', '', true );
-delete_metadata( 'user', 0, 'uupr_avatar_pending', '', true );
+// Remove per-user profile meta written by this plugin.
+$uupr_meta_keys = array(
+	'uupr_avatar',
+	'uupr_avatar_pending',
+	'uupr_phone',
+	'uupr_facebook',
+	'uupr_x',
+	'uupr_instagram',
+	'uupr_linkedin',
+);
+foreach ( $uupr_meta_keys as $uupr_meta_key ) {
+	delete_metadata( 'user', 0, $uupr_meta_key, '', true );
+}
 
 // Remove the dedicated avatar directory and its contents via WP_Filesystem.
 $uupr_uploads = wp_get_upload_dir();

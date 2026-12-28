@@ -44,5 +44,11 @@ class UUPR_Profile {
 		if ( is_admin() ) {
 			new UUPR_Admin();
 		}
+
+		// Remove a user's stored avatar file + meta when their account is deleted,
+		// so no orphaned uploads are left behind. Uninstall purges everything; this
+		// handles the single-user case.
+		add_action( 'delete_user', array( 'UUPR_Uploads', 'delete_avatar' ) );
+		add_action( 'wpmu_delete_user', array( 'UUPR_Uploads', 'delete_avatar' ) );
 	}
 }

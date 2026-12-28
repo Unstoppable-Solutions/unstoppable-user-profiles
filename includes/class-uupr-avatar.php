@@ -8,6 +8,9 @@
  * comments list, etc.) all ultimately call these core functions, a single override
  * makes the custom photo appear across all of them with no per-plugin integration.
  *
+ * When a member has no uploaded photo, an admin-configured default image is used
+ * in place of the Gravatar mystery-person, if one has been set.
+ *
  * @package Unstoppable_User_Profiles
  */
 
@@ -28,7 +31,8 @@ class UUPR_Avatar {
 	}
 
 	/**
-	 * Replace the avatar URL with the member's uploaded photo when one exists.
+	 * Replace the avatar URL with the member's uploaded photo, or the configured
+	 * default, when available.
 	 *
 	 * @param array $args        Avatar data args (includes 'url').
 	 * @param mixed $id_or_email User ID, email, WP_User, WP_Post, or WP_Comment.
@@ -43,14 +47,18 @@ class UUPR_Avatar {
 
 		$filename = get_user_meta( $user_id, 'uupr_avatar', true );
 
-		if ( empty( $filename ) ) {
+		if ( ! empty( $filename ) ) {
+			$args['url']          = trailingslashit( UUPR_Uploads::avatar_url_base() ) . rawurlencode( basename( $filename ) );
+			$args['found_avatar'] = true;
 			return $args;
 		}
 
-		$url = trailingslashit( UUPR_Uploads::avatar_url_base() ) . rawurlencode( basename( $filename ) );
-
-		$args['url']          = $url;
-		$args['found_avatar'] = true;
+		// No personal photo — fall back to the admin-configured default, if set.
+		$default = get_option( 'uupr_default_avatar', '' );
+		if ( ! empty( $default ) ) {
+			$args['url']          = trailingslashit( UUPR_Uploads::avatar_url_base() ) . rawurlencode( basename( $default ) );
+			$args['found_avatar'] = true;
+		}
 
 		return $args;
 	}
