@@ -16,6 +16,7 @@
 .uupr-form input[type="text"],
 .uupr-form input[type="email"],
 .uupr-form input[type="url"],
+.uupr-form input[type="tel"],
 .uupr-form textarea {
 	width: 100%;
 	padding: 10px 12px;
